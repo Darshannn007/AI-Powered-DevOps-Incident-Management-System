@@ -19,7 +19,7 @@
 
 ---
 
-## 🏗️ System Architecture
+## 📌 System Architecture
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ flowchart TD
 
 ---
 
-## ✨ Key Features & Engineering Highlights
+## 📌 Key Features & Engineering Highlights
 
 ### 1. ⚡ Alert Ingestion & Fingerprint Deduplication
 - Ingests raw alerts from Prometheus, CloudWatch, Datadog, or custom webhooks.
@@ -111,7 +111,7 @@ flowchart TD
 
 ---
 
-## 🗂️ Project Directory Structure
+## 📌 Project Directory Structure
 
 ```text
 APDIMS/
@@ -177,7 +177,7 @@ APDIMS/
 
 ---
 
-## 🚀 Quickstart & Local Setup
+## 📌 Quickstart & Local Setup
 
 ### Prerequisites
 - **Git**
@@ -244,7 +244,7 @@ npm run dev
 
 ---
 
-## 📡 REST API Reference
+## 📌 REST API Reference
 
 ### 🔐 Authentication (`/api/v1/auth`)
 | Method | Endpoint | Description | Auth Required |
@@ -293,7 +293,7 @@ npm run dev
 
 ---
 
-## 👨‍💻 Author
+## 📌 Author
 
 **Darshan Desale**  
 - **GitHub:** [@Darshannn007](https://github.com/Darshannn007)  
