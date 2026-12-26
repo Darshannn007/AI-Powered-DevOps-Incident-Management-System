@@ -1,21 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import { Suspense, lazy, useState, useEffect } from 'react';
+import { Activity, BellRing, Clock3, Layers3 } from 'lucide-react';
 import { getAllIncidents } from '../services/incidentService';
 import { getActiveAlerts } from '../services/alertService';
 import { WelcomeHeader } from '../components/dashboard/WelcomeHeader';
-import { HeroStatusCard } from '../components/dashboard/HeroStatusCard';
-import { IncidentBarChart } from '../components/dashboard/IncidentBarChart';
 import { IncidentTable } from '../components/dashboard/IncidentTable';
 import { OnCallWidget } from '../components/dashboard/OnCallWidget';
-import StatCard from '../components/StatCard';
 import { CreateIncidentModal } from '../components/modals/CreateIncidentModal';
 import { ResolveIncidentModal } from '../components/modals/ResolveIncidentModal';
 import { AIAnalysisModal } from '../components/modals/AIAnalysisModal';
-import { Flame, Bell } from 'lucide-react';
+
+const IncidentBarChart = lazy(() =>
+  import('../components/dashboard/IncidentBarChart').then((module) => ({
+    default: module.IncidentBarChart,
+  }))
+);
 
 export default function Dashboard() {
   const [incidents, setIncidents] = useState([]);
   const [alerts, setAlerts] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -32,8 +34,6 @@ export default function Dashboard() {
       setAlerts(alertList || []);
     } catch (e) {
       console.error('Failed to load dashboard data', e);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -44,82 +44,83 @@ export default function Dashboard() {
   const criticalOutages = incidents.filter(
     (i) => i.severity === 'CRITICAL' && (i.status === 'TRIGGERED' || i.status === 'ACKNOWLEDGED')
   );
+  const openIncidents = incidents.filter((incident) => !['RESOLVED', 'CLOSED'].includes(incident.status));
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      {/* 1. Header with Greeting & Action */}
-      <WelcomeHeader onOpenCreateModal={() => setIsCreateOpen(true)} />
+    <div className="relative isolate min-h-full">
+      <div className="relative z-10 mx-auto max-w-[1480px] space-y-3 pb-10 ui-stagger">
+        {/* Operations heading and primary actions */}
+        <WelcomeHeader onOpenCreateModal={() => setIsCreateOpen(true)} />
 
-      {/* 2. Bento Grid Top Row (Exact match to reference photo!) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Emerald Visa-Style Health Card */}
-        <div className="lg:col-span-4">
-          <HeroStatusCard
-            activeOutages={criticalOutages.length}
-            uptime={criticalOutages.length > 0 ? '98.85%' : '99.98%'}
-          />
+        {/* Summary metrics */}
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Operations summary">
+          <article className="flex min-h-[148px] flex-col justify-between rounded-xl border border-[var(--surface-dark)] bg-[var(--surface-dark)] p-5 text-[var(--text-on-dark)] sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-on-dark-2)]">System status</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[var(--text-on-dark)]"><Activity aria-hidden="true" className="h-4 w-4" /></span>
+            </div>
+            <div><span className="flex items-center gap-2 text-base font-semibold text-[var(--text-on-dark)]"><span className={`h-2 w-2 rounded-full ${criticalOutages.length ? 'bg-[var(--critical)]' : 'bg-[var(--resolved)]'}`} />{criticalOutages.length ? 'Degraded' : 'Operational'}</span><p className="mt-1 text-sm text-[var(--text-on-dark-2)]">{criticalOutages.length} critical active</p></div>
+          </article>
+
+          <article className="panel flex min-h-[148px] flex-col justify-between rounded-xl p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3"><span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Open incidents</span><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-grid)] text-[var(--text)]"><Layers3 aria-hidden="true" className="h-4 w-4" /></span></div>
+            <div><strong className="metric-value block text-[34px] leading-none text-[var(--text)]">{openIncidents.length}</strong><p className="mt-2 text-sm font-medium text-[var(--text-muted)]">of {incidents.length} total</p></div>
+          </article>
+
+          <article className="panel flex min-h-[148px] flex-col justify-between rounded-xl p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3"><span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Firing alerts</span><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--critical-soft)] text-[var(--critical)]"><BellRing aria-hidden="true" className="h-4 w-4" /></span></div>
+            <div><strong className="metric-value block text-[34px] leading-none text-[var(--critical)]">{alerts.length}</strong><p className="mt-2 text-sm font-medium text-[var(--text-muted)]">currently active</p></div>
+          </article>
+
+          <article className="panel flex min-h-[148px] flex-col justify-between rounded-xl p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3"><span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Response target</span><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--text)]"><Clock3 aria-hidden="true" className="h-4 w-4" /></span></div>
+            <div><strong className="metric-value block text-[34px] leading-none text-[var(--text)]">15m</strong><p className="mt-2 text-sm font-medium text-[var(--text-muted)]">incident acknowledgement</p></div>
+          </article>
+        </section>
+
+        <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
+          <section aria-label="Incident resolution trend" className="flex xl:col-span-8">
+            <Suspense
+              fallback={<div aria-hidden="true" className="panel min-h-[360px] w-full rounded-xl" />}
+            >
+              <IncidentBarChart incidents={incidents} />
+            </Suspense>
+          </section>
+
+          <section aria-label="On-call engineers" className="flex xl:col-span-4">
+            <OnCallWidget />
+          </section>
         </div>
 
-        {/* Center: Rounded Bar Chart with April Green Highlight */}
-        <div className="lg:col-span-5">
-          <IncidentBarChart />
-        </div>
-
-        {/* Right: Stat Cards Stack */}
-        <div className="lg:col-span-3 flex flex-col gap-5">
-          <StatCard
-            title="Total Incidents"
-            value={incidents.length}
-            change="+4.2%"
-            icon={Flame}
-            color="rose"
-          />
-          <StatCard
-            title="Active Firing Alerts"
-            value={alerts.length}
-            change="-12%"
-            icon={Bell}
-            color="amber"
-          />
-        </div>
-      </div>
-
-      {/* 3. Bento Grid Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Recent Incidents List (8 columns) */}
-        <div className="lg:col-span-8">
+        {/* Recent incidents across the full dashboard width */}
+        <section className="w-full" aria-label="Recent incidents">
           <IncidentTable
             incidents={incidents.slice(0, 5)}
             onRunAI={(inc) => setAiTarget(inc)}
             onResolve={(inc) => setResolveTarget(inc)}
           />
-        </div>
+        </section>
 
-        {/* Right: DevOps On-Call Team Widget (4 columns) */}
-        <div className="lg:col-span-4">
-          <OnCallWidget />
-        </div>
+        {/* Popups & Modals */}
+        <CreateIncidentModal
+          isOpen={isCreateOpen}
+          onClose={() => setIsCreateOpen(false)}
+          onCreated={fetchDashboardData}
+        />
+
+        <ResolveIncidentModal
+          isOpen={!!resolveTarget}
+          incident={resolveTarget}
+          onClose={() => setResolveTarget(null)}
+          onResolved={fetchDashboardData}
+        />
+
+        <AIAnalysisModal
+          isOpen={!!aiTarget}
+          incident={aiTarget}
+          onClose={() => setAiTarget(null)}
+        />
       </div>
-
-      {/* Popups & Modals */}
-      <CreateIncidentModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onCreated={fetchDashboardData}
-      />
-
-      <ResolveIncidentModal
-        isOpen={!!resolveTarget}
-        incident={resolveTarget}
-        onClose={() => setResolveTarget(null)}
-        onResolved={fetchDashboardData}
-      />
-
-      <AIAnalysisModal
-        isOpen={!!aiTarget}
-        incident={aiTarget}
-        onClose={() => setAiTarget(null)}
-      />
     </div>
   );
 }

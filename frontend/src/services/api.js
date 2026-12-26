@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Backend server ka base URL
-const API_URL = 'http://localhost:8080';
+// Backend server ka base URL (production mein VITE_API_BASE_URL env var se aayega)
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 // Central Axios instance
 const api = axios.create({

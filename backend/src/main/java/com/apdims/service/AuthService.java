@@ -28,7 +28,8 @@ public class AuthService {
             throw new IllegalArgumentException("Email already registered: " + request.getEmail());
         }
 
-        UserRole role = request.getRole() != null ? request.getRole() : UserRole.ENGINEER;
+        // Public self-registration must never grant ADMIN privileges
+        UserRole role = request.getRole() == UserRole.VIEWER ? UserRole.VIEWER : UserRole.ENGINEER;
 
         User user = User.builder()
                 .fullName(request.getFullName())

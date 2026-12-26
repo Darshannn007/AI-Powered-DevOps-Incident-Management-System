@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ShieldCheck, Lock, Mail, User, AlertCircle, ArrowRight } from 'lucide-react';
@@ -6,7 +6,6 @@ import { ShieldCheck, Lock, Mail, User, AlertCircle, ArrowRight } from 'lucide-r
 export default function Register() {
   const navigate = useNavigate();
   const { register } = useAuth();
-
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -14,115 +13,74 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setLoading(true);
     setError('');
-
     try {
       await register(fullName, email, password, role);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Registration failed');
+      setError(err.response?.data?.message || err.message || 'Unable to create account. Try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6F8] flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl p-8 sm:p-10 max-w-md w-full shadow-2xl border border-gray-100">
-        <div className="w-14 h-14 rounded-3xl bg-emerald-500 text-white flex items-center justify-center mx-auto mb-6 shadow-lg shadow-emerald-500/25">
-          <ShieldCheck className="w-8 h-8" />
-        </div>
+    <main className="app-canvas grid min-h-screen place-items-center px-4 py-10">
+      <div className="w-full max-w-[440px]">
+        <Link to="/login" className="mb-7 inline-flex items-center gap-3" aria-label="APDIMS sign in">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface-dark)] text-[var(--text-on-dark)]"><ShieldCheck className="h-5 w-5" /></span>
+          <span className="text-lg font-semibold tracking-tight text-[var(--text)]">APDIMS</span>
+          <span className="ml-1 border-l border-[var(--bg-grid)] pl-3 text-[10px] font-medium uppercase tracking-[0.15em] text-[var(--text-muted)]">Incident operations</span>
+        </Link>
 
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-black text-slate-900">Create SRE Account</h2>
-          <p className="text-xs font-semibold text-gray-400 mt-1">Register for APDIMS Incident Response</p>
-        </div>
-
-        {error && (
-          <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-bold text-rose-700 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+        <section className="panel rounded-xl p-6 sm:p-8" aria-labelledby="register-title">
+          <div className="mb-6">
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Workspace access</p>
+            <h1 id="register-title" className="text-2xl font-semibold tracking-tight text-[var(--text)]">Create account</h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">Set up your APDIMS engineer profile.</p>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-            <div className="relative">
-              <User className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                required
-                placeholder="Darshan Desale"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-              />
+          {error && (
+            <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg border border-[var(--critical-soft)] bg-[var(--critical-soft)] p-3 text-xs font-medium text-[var(--critical)]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--critical)]" />
+              <span>{error}</span>
             </div>
-          </div>
+          )}
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                required
-                placeholder="darshan@apdims.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-              />
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div>
+              <label htmlFor="register-name" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">Full name</label>
+              <div className="relative"><User aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" /><input id="register-name" type="text" required autoComplete="name" placeholder="Your name" value={fullName} onChange={(event) => setFullName(event.target.value)} className="minimal-input rounded-lg py-3 pl-10 pr-3 text-sm" /></div>
             </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-              />
+            <div>
+              <label htmlFor="register-email" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">Email address</label>
+              <div className="relative"><Mail aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" /><input id="register-email" type="email" required autoComplete="email" placeholder="you@company.com" value={email} onChange={(event) => setEmail(event.target.value)} className="minimal-input rounded-lg py-3 pl-10 pr-3 text-sm" /></div>
             </div>
-          </div>
+            <div>
+              <label htmlFor="register-password" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">Password</label>
+              <div className="relative"><Lock aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" /><input id="register-password" type="password" required autoComplete="new-password" placeholder="Create a password" value={password} onChange={(event) => setPassword(event.target.value)} className="minimal-input rounded-lg py-3 pl-10 pr-3 text-sm" /></div>
+            </div>
+            <div>
+              <label htmlFor="register-role" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">Workspace role</label>
+              <select id="register-role" value={role} onChange={(event) => setRole(event.target.value)} className="minimal-input rounded-lg px-3 py-3 text-sm font-medium">
+                <option value="ENGINEER">Engineer · Manage incidents</option>
+                <option value="VIEWER">Viewer · Read only</option>
+              </select>
+            </div>
+            <button type="submit" disabled={loading} className="brand-button mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:opacity-60">
+              {loading ? 'Creating account…' : 'Create account'} {!loading && <ArrowRight aria-hidden="true" className="h-4 w-4" />}
+            </button>
+          </form>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Role</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-            >
-              <option value="ADMIN">ADMIN (Full Access)</option>
-              <option value="ENGINEER">ENGINEER (Manage Incidents)</option>
-              <option value="VIEWER">VIEWER (Read Only)</option>
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-slate-900 hover:bg-black text-white rounded-2xl text-xs font-bold shadow-md transition-all mt-4 flex items-center justify-center gap-2"
-          >
-            {loading ? 'Creating...' : 'Register Account'}
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <Link to="/login" className="text-xs font-bold text-emerald-600 hover:underline">
-            Already have an account? Sign In
-          </Link>
-        </div>
+          <p className="mt-5 border-t border-[var(--bg-grid)] pt-4 text-center text-xs text-[var(--text-muted)]">
+            Already have access? <Link to="/login" className="font-semibold text-[var(--text)] underline-offset-4 hover:underline">Sign in</Link>
+          </p>
+        </section>
+        <p className="mt-4 text-center text-[10px] font-medium text-[var(--text-muted)]">APDIMS · SRE incident response</p>
       </div>
-    </div>
+    </main>
   );
 }

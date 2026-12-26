@@ -1,46 +1,63 @@
-import React from 'react';
-import { ShieldCheck, PhoneCall } from 'lucide-react';
+import { PhoneCall } from 'lucide-react';
 
 export const OnCallWidget = () => {
   const onCallTeam = [
-    { name: 'Darshan Desale', role: 'Primary SRE', initials: 'DD', bg: 'bg-emerald-500' },
-    { name: 'Mayur Desale',   role: 'Secondary SRE', initials: 'MD', bg: 'bg-amber-500' },
-    { name: 'System Bot',     role: 'Auto Remediation', initials: 'AI', bg: 'bg-purple-500' },
+    { name: 'Darshan Desale', role: 'Primary SRE', initials: 'DD', active: true },
+    { name: 'Mayur Desale', role: 'Secondary SRE', initials: 'MD', active: false },
   ];
 
   return (
-    <div className="bg-white rounded-3xl p-6 shadow-card border border-gray-100/80 flex flex-col justify-between">
+    <div className="mist-panel flex h-full min-h-[360px] w-full flex-col justify-between rounded-2xl p-5 sm:p-6">
       <div>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">DevOps On-Call</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">DevOps On-Call</span>
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--resolved)] ring-4 ring-[var(--resolved-soft)]" />
         </div>
-        <h4 className="text-lg font-bold text-slate-900 mt-1">Active SRE Shift</h4>
-        <p className="text-xs text-gray-400 font-medium">Automatic paging & Slack escalation linked</p>
+        <h4 className="text-xl font-bold tracking-tight text-[var(--text)] mt-1.5">Active SRE Shift</h4>
+        <p className="text-sm font-medium text-[var(--text-muted)]">Automatic paging & Slack escalation linked</p>
       </div>
 
-      {/* Avatars Stack (Matching Bottom-Right Avatars in Screenshot) */}
-      <div className="my-4 flex items-center gap-2">
-        <div className="flex -space-x-2 overflow-hidden">
-          {onCallTeam.map((member, idx) => (
-            <div
-              key={idx}
-              title={`${member.name} (${member.role})`}
-              className={`inline-block h-10 w-10 rounded-full text-white font-bold text-xs flex items-center justify-center ring-2 ring-white ${member.bg}`}
-            >
-              {member.initials}
+      {/* Engineer roster */}
+      <div className="my-5 flex flex-col gap-3">
+        {onCallTeam.map((member) => (
+          <div
+            key={member.name}
+            className="flex items-center justify-between gap-3 rounded-lg border border-[var(--bg-grid)] bg-[var(--bg)] px-3.5 py-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className={`h-10 w-10 rounded-full shrink-0 font-bold text-xs flex items-center justify-center ${
+                  member.active
+                    ? 'bg-[var(--surface-dark)] text-[var(--text-on-dark)]'
+                    : 'border border-[var(--bg-grid)] bg-[var(--surface)] text-[var(--text-muted)]'
+                }`}
+              >
+                {member.initials}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[var(--text)]">{member.name}</p>
+                <p className="mt-0.5 text-xs font-medium text-[var(--text-muted)]">{member.role}</p>
+              </div>
             </div>
-          ))}
-          <div className="inline-block h-10 w-10 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center ring-2 ring-white">
-            +2
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
+                member.active
+                  ? 'bg-[var(--resolved)] text-[var(--text-on-dark)]'
+                  : 'border border-[var(--bg-grid)] bg-[var(--surface)] text-[var(--text-muted)]'
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${member.active ? 'bg-[var(--surface)]' : 'bg-[var(--text-muted)]'}`} />
+              {member.active ? 'Active' : 'Inactive'}
+            </span>
           </div>
-        </div>
-        <span className="text-xs font-bold text-slate-700 ml-2">Darshan on shift</span>
+        ))}
       </div>
 
-      <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-emerald-600">
-        <span>Escalation Rule: <strong>15m SLA</strong></span>
-        <PhoneCall className="w-3.5 h-3.5" />
+      <div className="flex items-center justify-between border-t border-[var(--bg-grid)] pt-3 text-sm font-medium text-[var(--text-muted)]">
+        <span>
+          Escalation Rule: <strong className="text-[var(--text)]">15m SLA</strong>
+        </span>
+        <PhoneCall className="h-3.5 w-3.5 text-[var(--text-muted)]" />
       </div>
     </div>
   );

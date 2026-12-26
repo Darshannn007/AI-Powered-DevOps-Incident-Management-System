@@ -1,39 +1,34 @@
-import React from 'react';
-import { Plus, Calendar } from 'lucide-react';
-import { useAuth } from '../../hooks/useAuth';
+import { Plus } from 'lucide-react';
 
 export const WelcomeHeader = ({ onOpenCreateModal }) => {
-  const { user } = useAuth();
   const today = new Date().toLocaleDateString('en-US', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric'
+    year: 'numeric',
   });
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-      {/* Greeting Title */}
-      <div>
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
-          Welcome Back, {user?.fullName?.split(' ')[0] || 'Engineer'}
-        </h1>
-        <p className="text-sm font-medium text-gray-500 mt-1">
-          Infrastructure health is stable. All automated alert monitors active.
+    <div className="relative flex flex-col gap-5 border-b border-[var(--bg-grid)] pb-0 md:flex-row md:items-end md:justify-between">
+      {/* Page title */}
+      <div className="relative -top-2">
+        <div className="mb-1 flex items-center gap-2.5"><span className="h-[3px] w-7 rounded-full bg-[var(--accent)]" /><p className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">Incident response / live</p></div>
+        <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-[-0.045em] text-[var(--text)] md:text-[42px]">Control room</h1>
+        <p className="mt-1 text-sm font-medium text-[var(--text-muted)]">
+          Service health, incident activity and on-call coverage.
         </p>
       </div>
 
       {/* Date Pill & Primary Action Button */}
-      <div className="flex items-center gap-3">
-        {/* Date Filter Badge (Matching Reference) */}
-        <div className="flex items-center gap-2 px-4 py-2.5 bg-white rounded-full text-xs font-bold text-slate-700 shadow-sm border border-gray-100">
-          <Calendar className="w-3.5 h-3.5 text-gray-400" />
-          <span>{today}</span>
+      <div className="flex flex-wrap items-center gap-3 md:absolute md:-top-3 md:right-0">
+        <div className="hidden flex-col items-end px-1 text-right sm:flex">
+          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Today</span>
+          <span className="text-xs font-semibold tabular-nums text-[var(--text)]">{today}</span>
         </div>
 
-        {/* Primary "+ New Incident" Pill Button */}
         <button
+          type="button"
           onClick={onOpenCreateModal}
-          className="flex items-center gap-2 px-6 py-2.5 bg-slate-900 hover:bg-black text-white rounded-full text-xs font-bold shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
+          className="brand-button flex min-h-11 items-center gap-2 rounded-lg px-4 text-xs font-semibold"
         >
           <Plus className="w-4 h-4" />
           <span>Add Incident</span>

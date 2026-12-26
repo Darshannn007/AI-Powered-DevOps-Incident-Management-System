@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from 'react';
+import { createContext, useState, useEffect } from 'react';
 import { loginUser, registerUser } from '../services/authServices';
 
 export const AuthContext = createContext(null);

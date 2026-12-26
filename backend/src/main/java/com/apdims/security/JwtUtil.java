@@ -17,7 +17,7 @@ import java.util.function.Function;
 
 @Slf4j
 @Component
-public class JwtUtil {
+public class    JwtUtil {
 
     @Value("${jwt.secret}")
     private String secret;

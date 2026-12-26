@@ -45,22 +45,23 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "mode": "fixed",
+            "fixedColor": "#C6973B"
           },
           "unit": "decmbytes",
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#2F6B45",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "#9A6700",
                 "value": 400
               },
               {
-                "color": "red",
+                "color": "#B3372F",
                 "value": 800
               }
             ]
@@ -98,15 +99,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#2F6B45",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "#9A6700",
                 "value": 70
               },
               {
-                "color": "red",
+                "color": "#B3372F",
                 "value": 85
               }
             ]
@@ -144,11 +145,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
+                "color": "#111111",
                 "value": null
               },
               {
-                "color": "purple",
+                "color": "#C6973B",
                 "value": 50
               }
             ]
@@ -187,7 +188,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#2F6B45",
                 "value": null
               }
             ]
@@ -235,7 +236,11 @@
             "lineInterpolation": "smooth",
             "fillOpacity": 15
           },
-          "unit": "reqps"
+          "unit": "reqps",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#C6973B"
+          }
         }
       }
     },
@@ -267,14 +272,18 @@
             "lineInterpolation": "smooth",
             "fillOpacity": 20
           },
-          "unit": "s"
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#111111"
+          }
         }
       }
     }
   ],
   "refresh": "5s",
   "schemaVersion": 38,
-  "style": "dark",
+  "style": "light",
   "tags": [
     "apdims",
     "sre",
@@ -296,5 +305,5 @@
   "timezone": "browser",
   "title": "APDIMS SRE Core Monitoring Dashboard",
   "uid": "apdims-sre-dash",
-  "version": 1
+  "version": 2
 }

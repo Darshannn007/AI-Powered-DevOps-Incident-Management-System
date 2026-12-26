@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, CheckCircle, AlertCircle } from 'lucide-react';
 import { resolveIncident } from '../../services/incidentService';
 
@@ -7,6 +7,14 @@ export const ResolveIncidentModal = ({ isOpen, incident, onClose, onResolved }) 
   const [resolutionSummary, setResolutionSummary] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isOpen && incident) {
+      setRootCause(incident.rootCause || '');
+      setResolutionSummary('');
+      setError('');
+    }
+  }, [isOpen, incident]);
 
   if (!isOpen || !incident) return null;
 
@@ -30,53 +38,55 @@ export const ResolveIncidentModal = ({ isOpen, incident, onClose, onResolved }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-100 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--surface-dark)]/55 p-4">
+      <div className="panel relative w-full max-w-lg rounded-xl p-6 shadow-xl sm:p-8">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-6 right-6 w-9 h-9 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-slate-700 transition-all"
+          className="absolute right-6 top-6 flex h-11 w-11 items-center justify-center rounded-md bg-[var(--bg-grid)] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-grid)]"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
-            <CheckCircle className="w-6 h-6" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--critical)]/10 text-[var(--critical)]">
+            <CheckCircle className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-xl font-extrabold text-slate-900">Resolve Incident</h3>
-            <p className="text-xs font-mono text-gray-400">{incident.incidentNumber} • {incident.serviceName}</p>
+            <h3 className="text-xl font-bold text-[var(--text)]">Resolve Incident</h3>
+            <p className="text-xs font-mono text-[var(--text)]/75">{incident.incidentNumber} • {incident.serviceName}</p>
           </div>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-2xl">
-            {error}
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-[var(--critical-soft)] bg-[var(--critical-soft)] p-3 text-xs font-semibold text-[var(--critical)]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[var(--critical)]" />
+            <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleResolve} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Root Cause Summary *</label>
+            <label className="block text-xs font-bold text-[var(--text)] mb-1.5">Root Cause Summary *</label>
             <textarea
               rows={2}
               required
               placeholder="Why did this outage occur? (e.g. Connection pool reached 100% capacity)"
-              defaultValue={incident.rootCause || ''}
+              value={rootCause}
               onChange={(e) => setRootCause(e.target.value)}
-              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
+              className="minimal-input px-4 py-2.5 rounded-lg text-xs font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Resolution Summary *</label>
+            <label className="block text-xs font-bold text-[var(--text)] mb-1.5">Resolution Summary *</label>
             <textarea
               rows={3}
               required
               placeholder="What actions were taken to restore service? (e.g. Restarted pods, increased max-pool-size to 50)"
               value={resolutionSummary}
               onChange={(e) => setResolutionSummary(e.target.value)}
-              className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
+              className="minimal-input px-4 py-2.5 rounded-lg text-xs font-medium"
             />
           </div>
 
@@ -84,14 +94,14 @@ export const ResolveIncidentModal = ({ isOpen, incident, onClose, onResolved }) 
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-full text-xs font-bold text-gray-500 hover:text-slate-800 bg-gray-100 hover:bg-gray-200 transition-all"
+              className="min-h-11 rounded-lg border border-[var(--text)] bg-transparent px-5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-md"
+              className="brand-button min-h-11 rounded-lg px-5 text-xs font-semibold"
             >
               {loading ? 'Resolving...' : 'Confirm Resolution & Notify Slack'}
             </button>

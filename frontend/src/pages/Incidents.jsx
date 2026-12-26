@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getAllIncidents } from '../services/incidentService';
 import { IncidentTable } from '../components/dashboard/IncidentTable';
 import { CreateIncidentModal } from '../components/modals/CreateIncidentModal';
@@ -40,44 +40,47 @@ export default function Incidents() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-10">
+    <div className="mx-auto max-w-[1480px] space-y-6 pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Incidents Directory</h2>
-          <p className="text-xs font-semibold text-gray-400 mt-1">Full lifecycle management & audit trail</p>
+          <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">Response / tracking</p>
+          <h2 className="text-3xl font-bold tracking-tight text-[var(--text)]">Incidents</h2>
+          <p className="mt-1 text-sm font-medium text-[var(--text-muted)]">Full lifecycle management and audit trail</p>
         </div>
 
         <button
+          type="button"
           onClick={() => setIsCreateOpen(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-black text-white rounded-full text-xs font-bold shadow-md transition-all self-start"
+          className="brand-button flex min-h-11 items-center gap-2 self-start rounded-lg px-4 text-xs font-semibold"
         >
           <Plus className="w-4 h-4" />
-          <span>+ Report Incident</span>
+          <span>Report Incident</span>
         </button>
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="bg-white rounded-3xl p-4 shadow-card border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="panel flex flex-col justify-between gap-4 rounded-2xl p-4 md:flex-row md:items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
             placeholder="Search by title, service, or INC-number..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+            className="minimal-input rounded-xl py-2.5 pl-10 pr-4 text-xs font-medium"
           />
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
           {['ALL', 'TRIGGERED', 'ACKNOWLEDGED', 'RESOLVED'].map((st) => (
             <button
+              type="button"
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`rounded-lg border px-3.5 py-2 text-[11px] font-bold transition-colors ${
                 statusFilter === st
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
+                  : 'border-transparent bg-[var(--bg-grid)] text-[var(--text-muted)] hover:border-[var(--bg-grid)] hover:text-[var(--text)]'
               }`}
             >
               {st}
@@ -90,6 +93,7 @@ export default function Incidents() {
         incidents={filtered}
         onRunAI={(inc) => setAiTarget(inc)}
         onResolve={(inc) => setResolveTarget(inc)}
+        heading="All incidents"
       />
 
       <CreateIncidentModal

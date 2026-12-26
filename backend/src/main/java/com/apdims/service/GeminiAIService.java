@@ -165,28 +165,26 @@ public class GeminiAIService {
         String rootCause;
         List<String> actions = new ArrayList<>();
         String prevention;
-        double confidence = 0.88;
-
         if (combined.contains("cpu") || combined.contains("utilization")) {
-            rootCause = "High CPU utilization detected in " + incident.getServiceName() + " caused by infinite loop or thread starvation under spike load.";
+            rootCause = "Possible cause: High CPU utilization on " + incident.getServiceName() + " may be caused by an infinite loop or thread starvation during a traffic spike.";
             actions.add("Scale up Kubernetes pod replicas or increase CPU limits.");
             actions.add("Capture Java thread dump to identify blocked execution threads.");
             actions.add("Check recent code deployment for inefficient algorithms.");
             prevention = "Set up Horizontal Pod Autoscaling (HPA) with CPU target at 75%.";
         } else if (combined.contains("memory") || combined.contains("oom") || combined.contains("heap")) {
-            rootCause = "Out of Memory (OOM) or garbage collection pause in " + incident.getServiceName() + " due to memory leak or undersized heap.";
+            rootCause = "Possible cause: Memory pressure on " + incident.getServiceName() + " may be related to an OOM event, garbage collection pauses, a memory leak, or an undersized heap.";
             actions.add("Restart application pods to clear hung heap memory.");
             actions.add("Analyze JVM heap dump with Eclipse Memory Analyzer (MAT).");
             actions.add("Increase -Xmx maximum heap parameter in JVM arguments.");
             prevention = "Configure Prometheus alerts on JVM old-gen memory threshold > 80%.";
         } else if (combined.contains("database") || combined.contains("sql") || combined.contains("connection")) {
-            rootCause = "Database connection pool exhaustion in " + incident.getServiceName() + " leading to connection timeout.";
+            rootCause = "Possible cause: Connection timeouts on " + incident.getServiceName() + " may be related to database pool exhaustion, slow SQL queries, or connections not being returned.";
             actions.add("Increase HikariCP maximum-pool-size in application properties.");
             actions.add("Check MySQL slow query logs for unindexed queries holding connections.");
             actions.add("Terminate long-running idle DB connections.");
             prevention = "Add index on frequently queried foreign key columns.";
         } else {
-            rootCause = "Service degraded on " + incident.getServiceName() + " due to downstream timeout or unexpected error response.";
+            rootCause = "Possible cause: Degraded behavior on " + incident.getServiceName() + " may stem from downstream timeouts or unexpected responses; verify against service logs and dependency telemetry.";
             actions.add("Check application logs for recent 5xx error stack traces.");
             actions.add("Verify health and network latency of dependent downstream services.");
             actions.add("Consider triggering circuit breaker to avoid cascading failure.");
@@ -197,8 +195,8 @@ public class GeminiAIService {
                 .rootCauseSummary(rootCause)
                 .suggestedActions(actions)
                 .preventionTip(prevention)
-                .confidenceScore(confidence)
-                .modelUsed("heuristic-sre-engine")
+                .confidenceScore(null)
+                .modelUsed("heuristic-fallback")
                 .build();
     }
 }

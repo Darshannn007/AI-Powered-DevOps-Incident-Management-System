@@ -1,92 +1,123 @@
-import React from 'react';
+import { Check, CheckCircle2, Search, Server, Sparkles } from 'lucide-react';
 import { SeverityBadge, StatusBadge } from '../StatusBadge';
-import { Sparkles, Check, Server, ChevronRight } from 'lucide-react';
 
-export const IncidentTable = ({ incidents = [], onSelectIncident, onRunAI, onResolve }) => {
-  if (!incidents || incidents.length === 0) {
+function AnalyzeAction({ incident, onRunAI }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onRunAI?.(incident)}
+      aria-label={`Run root cause analysis for ${incident.title}`}
+      title="Run root cause analysis"
+      className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-2 rounded-md border border-[var(--text)] bg-transparent px-3 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)]"
+    >
+      <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
+      Analyze
+    </button>
+  );
+}
+
+function ResolveAction({ incident, resolved, onResolve }) {
+  if (resolved) {
     return (
-      <div className="bg-white rounded-3xl p-10 text-center shadow-card border border-gray-100/80">
-        <Server className="w-12 h-12 mx-auto text-gray-300 mb-3" />
-        <h4 className="text-base font-bold text-slate-900">No Incidents Reported</h4>
-        <p className="text-xs text-gray-400 mt-1">All services are currently healthy and operating normally.</p>
-      </div>
+      <span className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-md bg-[var(--resolved-soft)] px-3 text-xs font-semibold text-[var(--resolved)]" aria-label={`${incident.title} resolved`}>
+        <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+        Resolved
+      </span>
     );
   }
 
   return (
-    <div className="bg-white rounded-3xl p-6 shadow-card border border-gray-100/80">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="text-lg font-bold text-slate-900 tracking-tight">Recent Incidents & Outages</h3>
-          <p className="text-xs text-gray-400 font-medium">Live incident stream from APDIMS Core Engine</p>
-        </div>
-        <span className="text-xs font-bold text-slate-500 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100">
-          {incidents.length} Total Incidents
-        </span>
-      </div>
+    <button
+      type="button"
+      onClick={() => onResolve?.(incident)}
+      aria-label={`Resolve ${incident.title}`}
+      className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-md bg-[var(--surface-dark)] px-3 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:opacity-90"
+    >
+      <Check className="h-3.5 w-3.5" />
+      Resolve
+    </button>
+  );
+}
 
-      {/* Table List */}
-      <div className="divide-y divide-gray-50">
-        {incidents.map((inc) => {
-          const isResolved = inc.status === 'RESOLVED' || inc.status === 'CLOSED';
-
-          return (
-            <div
-              key={inc.id}
-              className="py-4 px-2 hover:bg-gray-50/60 rounded-2xl transition-all duration-150 flex flex-col md:flex-row md:items-center justify-between gap-4"
-            >
-              {/* Left: Service Icon + Title + Incident Number */}
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-11 h-11 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0">
-                  <Server className="w-5 h-5 text-slate-700" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold text-slate-900 truncate">{inc.title}</p>
-                    <span className="text-[11px] font-mono text-gray-400 font-semibold shrink-0">
-                      {inc.incidentNumber}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold text-emerald-600 mt-0.5">
-                    Service: {inc.serviceName}
-                  </p>
-                </div>
-              </div>
-
-              {/* Middle: Badges */}
-              <div className="flex items-center gap-2.5 shrink-0">
-                <SeverityBadge severity={inc.severity} />
-                <StatusBadge status={inc.status} />
-              </div>
-
-              {/* Right: Actions */}
-              <div className="flex items-center gap-2 shrink-0">
-                {/* AI Analyze Button */}
-                <button
-                  onClick={() => onRunAI(inc)}
-                  title="Run Gemini AI Root Cause Analysis"
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition-all"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                  <span>AI Root Cause</span>
-                </button>
-
-                {/* Resolve Button (if not resolved) */}
-                {!isResolved && (
-                  <button
-                    onClick={() => onResolve(inc)}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all"
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Resolve</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+function IncidentActions({ incident, resolved, onRunAI, onResolve }) {
+  return (
+    <div className="grid grid-cols-2 items-center gap-2">
+      <div className="flex justify-center"><AnalyzeAction incident={incident} onRunAI={onRunAI} /></div>
+      <div className="flex justify-center"><ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} /></div>
     </div>
+  );
+}
+
+function IncidentIdentity({ incident }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--bg-grid)] text-[var(--accent)]">
+        <Server aria-hidden="true" className="h-4 w-4" />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold text-[var(--text)]">{incident.title}</span>
+        <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-[var(--text-muted)]">
+          <span className="truncate">{incident.serviceName || 'Unassigned service'}</span>
+          {incident.incidentNumber && <span className="font-mono text-[10px] text-[var(--text-muted)]">{incident.incidentNumber}</span>}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+export const IncidentTable = ({ incidents = [], onRunAI, onResolve, heading = 'Recent incidents' }) => {
+  return (
+    <section className="panel overflow-hidden rounded-xl" aria-labelledby="incident-list-title">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--bg-grid)] px-5 py-4 sm:px-6">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Incident queue</p>
+          <h2 id="incident-list-title" className="mt-0.5 text-base font-semibold tracking-tight text-[var(--text)]">
+            {heading}
+          </h2>
+        </div>
+        <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">{String(incidents.length).padStart(2, '0')} records</span>
+      </header>
+
+      {incidents.length === 0 ? (
+        <div className="flex min-h-[180px] flex-col items-center justify-center px-6 text-center">
+          <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-grid)] text-[var(--accent)]"><Search className="h-4 w-4" /></span>
+          <h3 className="text-sm font-semibold text-[var(--text)]">No incidents to show</h3>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">The queue is clear for the current filter.</p>
+        </div>
+      ) : (
+        <>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[860px] table-fixed text-left">
+              <colgroup><col className="w-[44%]" /><col className="w-[14%]" /><col className="w-[16%]" /><col className="w-[13%]" /><col className="w-[13%]" /></colgroup>
+              <thead className="bg-[var(--bg)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                <tr><th scope="col" className="px-6 py-3">Incident / service</th><th scope="col" className="px-3 py-3">Severity</th><th scope="col" className="px-3 py-3">Status</th><th scope="col" className="px-2 py-3 text-center">Actions</th><th scope="col" className="px-2 py-3 text-center">Resolve</th></tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--bg-grid)]">
+                {incidents.map((incident) => {
+                  const resolved = incident.status === 'RESOLVED' || incident.status === 'CLOSED';
+                  return <tr key={incident.id} className="transition-colors hover:bg-[var(--bg)]">
+                    <td className="px-6 py-3.5"><IncidentIdentity incident={incident} /></td>
+                    <td className="px-3 py-3.5"><SeverityBadge severity={incident.severity} /></td>
+                    <td className="px-3 py-3.5"><StatusBadge status={incident.status} /></td>
+                    <td className="px-2 py-3.5"><div className="flex justify-center"><AnalyzeAction incident={incident} onRunAI={onRunAI} /></div></td>
+                    <td className="px-2 py-3.5"><div className="flex justify-center"><ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} /></div></td>
+                  </tr>;
+                })}
+              </tbody>
+            </table>
+          </div>
+          <ul className="divide-y divide-[var(--bg-grid)] md:hidden">
+            {incidents.map((incident) => {
+              const resolved = incident.status === 'RESOLVED' || incident.status === 'CLOSED';
+              return <li key={incident.id} className="space-y-3 px-4 py-4">
+                <IncidentIdentity incident={incident} />
+                <div className="flex flex-wrap items-center gap-2"><SeverityBadge severity={incident.severity} /><StatusBadge status={incident.status} /></div>
+                <IncidentActions incident={incident} resolved={resolved} onRunAI={onRunAI} onResolve={onResolve} />
+              </li>;
+            })}
+          </ul>
+        </>
+      )}
+    </section>
   );
 };
