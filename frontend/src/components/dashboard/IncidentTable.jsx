@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Search, Server, Sparkles } from 'lucide-react';
+import { Check, CheckCircle2, Handshake, Search, Server, Sparkles } from 'lucide-react';
 import { SeverityBadge, StatusBadge } from '../StatusBadge';
 
 function AnalyzeAction({ incident, onRunAI }) {
@@ -12,6 +12,27 @@ function AnalyzeAction({ incident, onRunAI }) {
     >
       <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
       Analyze
+    </button>
+  );
+}
+
+function AcknowledgeAction({ incident, onAcknowledge, acknowledgingId }) {
+  if (incident.status !== 'TRIGGERED' || !onAcknowledge) {
+    return null;
+  }
+
+  const isBusy = acknowledgingId === incident.id;
+  return (
+    <button
+      type="button"
+      disabled={isBusy}
+      onClick={() => onAcknowledge(incident)}
+      aria-label={`Acknowledge ${incident.title}`}
+      title="Acknowledge incident"
+      className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-md border border-[var(--warning)] bg-[var(--warning-soft)] px-3 text-xs font-semibold text-[var(--warning)] transition-colors hover:opacity-90 disabled:opacity-50"
+    >
+      <Handshake className="h-3.5 w-3.5" />
+      {isBusy ? 'Saving...' : 'Acknowledge'}
     </button>
   );
 }
@@ -39,11 +60,12 @@ function ResolveAction({ incident, resolved, onResolve }) {
   );
 }
 
-function IncidentActions({ incident, resolved, onRunAI, onResolve }) {
+function IncidentActions({ incident, resolved, onRunAI, onAcknowledge, acknowledgingId, onResolve }) {
   return (
-    <div className="grid grid-cols-2 items-center gap-2">
-      <div className="flex justify-center"><AnalyzeAction incident={incident} onRunAI={onRunAI} /></div>
-      <div className="flex justify-center"><ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} /></div>
+    <div className="flex flex-wrap items-center gap-2">
+      <AnalyzeAction incident={incident} onRunAI={onRunAI} />
+      <AcknowledgeAction incident={incident} onAcknowledge={onAcknowledge} acknowledgingId={acknowledgingId} />
+      <ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} />
     </div>
   );
 }
@@ -65,7 +87,14 @@ function IncidentIdentity({ incident }) {
   );
 }
 
-export const IncidentTable = ({ incidents = [], onRunAI, onResolve, heading = 'Recent incidents' }) => {
+export const IncidentTable = ({
+  incidents = [],
+  onRunAI,
+  onAcknowledge,
+  acknowledgingId,
+  onResolve,
+  heading = 'Recent incidents',
+}) => {
   return (
     <section className="panel overflow-hidden rounded-xl" aria-labelledby="incident-list-title">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--bg-grid)] px-5 py-4 sm:px-6">
@@ -87,10 +116,10 @@ export const IncidentTable = ({ incidents = [], onRunAI, onResolve, heading = 'R
       ) : (
         <>
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[860px] table-fixed text-left">
-              <colgroup><col className="w-[44%]" /><col className="w-[14%]" /><col className="w-[16%]" /><col className="w-[13%]" /><col className="w-[13%]" /></colgroup>
+            <table className="w-full min-w-[920px] table-fixed text-left">
+              <colgroup><col className="w-[38%]" /><col className="w-[12%]" /><col className="w-[15%]" /><col className="w-[12%]" /><col className="w-[23%]" /></colgroup>
               <thead className="bg-[var(--bg)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                <tr><th scope="col" className="px-6 py-3">Incident / service</th><th scope="col" className="px-3 py-3">Severity</th><th scope="col" className="px-3 py-3">Status</th><th scope="col" className="px-2 py-3 text-center">Actions</th><th scope="col" className="px-2 py-3 text-center">Resolve</th></tr>
+                <tr><th scope="col" className="px-6 py-3">Incident / service</th><th scope="col" className="px-3 py-3">Severity</th><th scope="col" className="px-3 py-3">Status</th><th scope="col" className="px-2 py-3 text-center">AI RCA</th><th scope="col" className="px-2 py-3 text-center">Lifecycle</th></tr>
               </thead>
               <tbody className="divide-y divide-[var(--bg-grid)]">
                 {incidents.map((incident) => {
@@ -100,7 +129,7 @@ export const IncidentTable = ({ incidents = [], onRunAI, onResolve, heading = 'R
                     <td className="px-3 py-3.5"><SeverityBadge severity={incident.severity} /></td>
                     <td className="px-3 py-3.5"><StatusBadge status={incident.status} /></td>
                     <td className="px-2 py-3.5"><div className="flex justify-center"><AnalyzeAction incident={incident} onRunAI={onRunAI} /></div></td>
-                    <td className="px-2 py-3.5"><div className="flex justify-center"><ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} /></div></td>
+                    <td className="px-2 py-3.5"><div className="flex flex-wrap items-center justify-center gap-2"><AcknowledgeAction incident={incident} onAcknowledge={onAcknowledge} acknowledgingId={acknowledgingId} /><ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} /></div></td>
                   </tr>;
                 })}
               </tbody>
@@ -112,7 +141,7 @@ export const IncidentTable = ({ incidents = [], onRunAI, onResolve, heading = 'R
               return <li key={incident.id} className="space-y-3 px-4 py-4">
                 <IncidentIdentity incident={incident} />
                 <div className="flex flex-wrap items-center gap-2"><SeverityBadge severity={incident.severity} /><StatusBadge status={incident.status} /></div>
-                <IncidentActions incident={incident} resolved={resolved} onRunAI={onRunAI} onResolve={onResolve} />
+                <IncidentActions incident={incident} resolved={resolved} onRunAI={onRunAI} onAcknowledge={onAcknowledge} acknowledgingId={acknowledgingId} onResolve={onResolve} />
               </li>;
             })}
           </ul>

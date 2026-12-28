@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getAllIncidents } from '../services/incidentService';
+import { acknowledgeIncident, getAllIncidents } from '../services/incidentService';
 import { IncidentTable } from '../components/dashboard/IncidentTable';
 import { CreateIncidentModal } from '../components/modals/CreateIncidentModal';
 import { ResolveIncidentModal } from '../components/modals/ResolveIncidentModal';
@@ -15,6 +15,19 @@ export default function Incidents() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [resolveTarget, setResolveTarget] = useState(null);
   const [aiTarget, setAiTarget] = useState(null);
+  const [acknowledgingId, setAcknowledgingId] = useState(null);
+
+  const handleAcknowledge = async (incident) => {
+    try {
+      setAcknowledgingId(incident.id);
+      await acknowledgeIncident(incident.id);
+      await fetchIncidents();
+    } catch (err) {
+      console.error('Failed to acknowledge incident', err);
+    } finally {
+      setAcknowledgingId(null);
+    }
+  };
 
   const fetchIncidents = async () => {
     try {
@@ -92,6 +105,8 @@ export default function Incidents() {
       <IncidentTable
         incidents={filtered}
         onRunAI={(inc) => setAiTarget(inc)}
+        onAcknowledge={handleAcknowledge}
+        acknowledgingId={acknowledgingId}
         onResolve={(inc) => setResolveTarget(inc)}
         heading="All incidents"
       />

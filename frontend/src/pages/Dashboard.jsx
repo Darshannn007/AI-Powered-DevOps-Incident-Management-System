@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState, useEffect } from 'react';
 import { Activity, BellRing, Clock3, Layers3 } from 'lucide-react';
-import { getAllIncidents } from '../services/incidentService';
+import { acknowledgeIncident, getAllIncidents } from '../services/incidentService';
 import { getActiveAlerts } from '../services/alertService';
 import { WelcomeHeader } from '../components/dashboard/WelcomeHeader';
 import { IncidentTable } from '../components/dashboard/IncidentTable';
@@ -23,6 +23,19 @@ export default function Dashboard() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [resolveTarget, setResolveTarget] = useState(null);
   const [aiTarget, setAiTarget] = useState(null);
+  const [acknowledgingId, setAcknowledgingId] = useState(null);
+
+  const handleAcknowledge = async (incident) => {
+    try {
+      setAcknowledgingId(incident.id);
+      await acknowledgeIncident(incident.id);
+      await fetchDashboardData();
+    } catch (e) {
+      console.error('Failed to acknowledge incident', e);
+    } finally {
+      setAcknowledgingId(null);
+    }
+  };
 
   const fetchDashboardData = async () => {
     try {
@@ -97,6 +110,8 @@ export default function Dashboard() {
           <IncidentTable
             incidents={incidents.slice(0, 5)}
             onRunAI={(inc) => setAiTarget(inc)}
+            onAcknowledge={handleAcknowledge}
+            acknowledgingId={acknowledgingId}
             onResolve={(inc) => setResolveTarget(inc)}
           />
         </section>
