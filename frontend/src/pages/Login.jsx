@@ -93,7 +93,7 @@ export default function Login() {
               Use a demo account <ChevronDown aria-hidden="true" className="h-4 w-4 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
             </summary>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => handleDemoLogin('darshan@apdims.com', 'darshan123')} disabled={loading} className="rounded-lg border border-[var(--text)] bg-transparent px-3 py-2.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60">Admin · Darshan</button>
+              <button type="button" onClick={() => handleDemoLogin('admin@apdims.com', '123456')} disabled={loading} className="rounded-lg border border-[var(--text)] bg-transparent px-3 py-2.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60">Admin · Darshan</button>
               <button type="button" onClick={() => handleDemoLogin('mayur@apdims.com', 'mayur123')} disabled={loading} className="rounded-lg border border-[var(--text)] bg-transparent px-3 py-2.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60">SRE engineer</button>
             </div>
           </details>
