@@ -6,8 +6,8 @@ import { ShieldCheck, Lock, Mail, AlertCircle, ArrowRight, ChevronDown, Eye, Eye
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [email, setEmail] = useState('darshan@apdims.com');
-  const [password, setPassword] = useState('darshan123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -92,9 +92,8 @@ export default function Login() {
             <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold text-[var(--text-muted)] [&::-webkit-details-marker]:hidden">
               Use a demo account <ChevronDown aria-hidden="true" className="h-4 w-4 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
             </summary>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => handleDemoLogin('admin@apdims.com', '123456')} disabled={loading} className="rounded-lg border border-[var(--text)] bg-transparent px-3 py-2.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60">Admin · Darshan</button>
-              <button type="button" onClick={() => handleDemoLogin('mayur@apdims.com', 'mayur123')} disabled={loading} className="rounded-lg border border-[var(--text)] bg-transparent px-3 py-2.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60">SRE engineer</button>
+            <div className="mt-3">
+              <button type="button" onClick={() => handleDemoLogin('admin@apdims.com', '123456')} disabled={loading} className="w-full rounded-lg border border-[var(--text)] bg-transparent px-3 py-2.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60">Admin · Darshan</button>
             </div>
           </details>
 
