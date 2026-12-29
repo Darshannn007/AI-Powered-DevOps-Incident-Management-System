@@ -13,10 +13,11 @@ rule_files:
   - '/etc/prometheus/alert_rules.yml'
 
 scrape_configs:
-  - job_name: 'apdims-backend'
+  - job_name: 'hms-production-backend'
     metrics_path: '/actuator/prometheus'
+    scheme: https
     scrape_interval: 5s
     static_configs:
-      - targets: ['host.docker.internal:8080']
+      - targets: ['hms-backend-api-cnbphqfpg5hve8g2.eastasia-01.azurewebsites.net']
         labels:
-          application: 'APDIMS Spring Boot Backend'
+          application: 'HMS Production Backend'

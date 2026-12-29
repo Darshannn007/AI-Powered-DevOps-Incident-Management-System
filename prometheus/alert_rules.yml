@@ -1,35 +1,79 @@
 groups:
-  - name: apdims_alerts
+  - name: hms_production_alerts
     rules:
       # 1. Alert: High JVM Heap Memory Usage (> 80%)
       - alert: HighHeapMemoryUsage
-        expr: (jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"}) * 100 > 80
+        expr: (sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"})) * 100 > 80
         for: 15s
         labels:
           severity: HIGH
-          service: apdims-backend
+          service: hms-backend
         annotations:
-          summary: "High JVM Heap Memory Usage"
-          description: "JVM Heap Memory utilization is currently above 80% threshold."
+          summary: "High JVM Heap Memory Usage on HMS"
+          description: "HMS JVM Heap Memory utilization has exceeded the 80% threshold."
 
-      # 2. Alert: Backend Service Down (Health check failure)
+      # 2. Alert: HMS Backend Service Down
       - alert: BackendServiceDown
-        expr: up{job="apdims-backend"} == 0
+        expr: up{job="hms-production-backend"} == 0
         for: 10s
         labels:
           severity: CRITICAL
-          service: apdims-backend
+          service: hms-backend
         annotations:
-          summary: "APDIMS Backend Instance Down"
-          description: "The APDIMS Spring Boot backend application instance is unreachable or down."
+          summary: "HMS Production Backend Down"
+          description: "The HMS Spring Boot backend instance is unreachable or down."
 
       # 3. Alert: High HTTP 5xx Error Rate
       - alert: HighHttpErrorRate
-        expr: rate(http_server_requests_seconds_count{status=~"5.."}[1m]) > 0.05
+        expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[1m])) > 0.05
         for: 30s
         labels:
           severity: CRITICAL
-          service: apdims-backend
+          service: hms-backend
         annotations:
-          summary: "High HTTP 5xx Server Error Rate"
-          description: "HTTP 5xx server error rate has exceeded 0.05 errors per second on apdims-backend."
+          summary: "High HTTP 5xx Server Error Rate on HMS"
+          description: "HTTP 5xx server error rate has exceeded 0.05 errors/sec on hms-backend."
+
+      # 4. Alert: High Process CPU Usage (> 85%)
+      - alert: HighProcessCpuUsage
+        expr: process_cpu_usage * 100 > 85
+        for: 30s
+        labels:
+          severity: CRITICAL
+          service: hms-backend
+        annotations:
+          summary: "High Process CPU Usage on HMS"
+          description: "HMS JVM process CPU usage has remained above 85% for 30 seconds."
+
+      # 5. Alert: HikariCP Database Connection Pool Saturation (> 80%)
+      - alert: HikariPoolSaturation
+        expr: (hikaricp_connections_active / clamp_min(hikaricp_connections_max, 1)) * 100 > 80
+        for: 20s
+        labels:
+          severity: CRITICAL
+          service: hms-backend
+        annotations:
+          summary: "HikariCP Connection Pool Depletion on HMS"
+          description: "Active DB connections exceed 80% of max pool capacity on hms-backend."
+
+      # 6. Alert: High HTTP p99 Response Latency (> 2.0s)
+      - alert: HighHttpP99Latency
+        expr: histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket[1m])) by (le)) > 2.0
+        for: 30s
+        labels:
+          severity: HIGH
+          service: hms-backend
+        annotations:
+          summary: "High HTTP p99 Latency on HMS"
+          description: "99th percentile HTTP response latency has exceeded 2.0 seconds on hms-backend."
+
+      # 7. Alert: High JVM Garbage Collection Pause Time (> 500ms avg)
+      - alert: HighGcPauseTime
+        expr: (rate(jvm_gc_pause_seconds_sum[1m]) / clamp_min(rate(jvm_gc_pause_seconds_count[1m]), 1)) > 0.5
+        for: 30s
+        labels:
+          severity: HIGH
+          service: hms-backend
+        annotations:
+          summary: "High JVM GC Pause Time on HMS"
+          description: "Average JVM Garbage Collection pause time exceeded 500ms on hms-backend."

@@ -1,0 +1,87 @@
+name: HMS Live Production Monitor & Keep-Alive
+
+on:
+  schedule:
+    # Runs every 5 minutes to monitor HMS and keep APDIMS Render backend awake
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  monitor-hms-and-apdims:
+    name: Probe HMS Production & Ping APDIMS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Wake / Keep-Alive APDIMS Backend
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "https://apdims-backend.onrender.com/api/health" || echo "000")
+          echo "APDIMS Backend /api/health -> HTTP $STATUS"
+
+      - name: Check HMS Azure Backend Health
+        env:
+          WEBHOOK_SECRET: ${{ secrets.APDIMS_WEBHOOK_SECRET }}
+        run: |
+          HMS_URL="https://hms-backend-api-cnbphqfpg5hve8g2.eastasia-01.azurewebsites.net/actuator/health"
+          RESULT=$(curl -s -o /tmp/hms_health.json -w "%{http_code} %{time_total}" --max-time 25 "$HMS_URL" || echo "000 25.000")
+          HTTP_CODE=$(echo "$RESULT" | awk '{print $1}')
+          LATENCY=$(echo "$RESULT" | awk '{print $2}')
+          echo "HMS Backend -> HTTP $HTTP_CODE in ${LATENCY}s"
+
+          send_alert() {
+            local alert_name="$1"
+            local severity="$2"
+            local desc="$3"
+
+            if [ -z "$WEBHOOK_SECRET" ]; then
+              echo "::warning::APDIMS_WEBHOOK_SECRET is not set in GitHub Actions secrets; skipping webhook alert."
+              return 0
+            fi
+
+            PAYLOAD=$(jq -n \
+              --arg name "$alert_name" \
+              --arg sev "$severity" \
+              --arg svc "hms-backend" \
+              --arg desc "$desc" \
+              '{alertName: $name, alertSource: "CUSTOM", severity: $sev, serviceName: $svc, description: $desc}')
+
+            curl -sS -w "\nWebhook HTTP %{http_code}\n" -X POST \
+              "https://apdims-backend.onrender.com/api/v1/alerts/webhook" \
+              -H "Content-Type: application/json" \
+              -H "X-Webhook-Secret: $WEBHOOK_SECRET" \
+              -d "$PAYLOAD"
+          }
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            BODY=$(head -c 300 /tmp/hms_health.json 2>/dev/null || true)
+            send_alert "HMSBackendHealthCheckFailed" "CRITICAL" "HMS Azure backend health check failed with HTTP $HTTP_CODE (${LATENCY}s) at $HMS_URL. Response: $BODY"
+          elif awk "BEGIN {exit !($LATENCY > 5.0)}"; then
+            send_alert "HMSBackendHighLatency" "HIGH" "HMS Azure backend responded in ${LATENCY}s (threshold > 5.0s) at $HMS_URL."
+          fi
+
+      - name: Check HMS Vercel Frontend
+        env:
+          WEBHOOK_SECRET: ${{ secrets.APDIMS_WEBHOOK_SECRET }}
+        run: |
+          FRONTEND_URL="https://hms-darshan.vercel.app"
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$FRONTEND_URL" || echo "000")
+          echo "HMS Frontend -> HTTP $HTTP_CODE"
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            if [ -z "$WEBHOOK_SECRET" ]; then
+              echo "::warning::APDIMS_WEBHOOK_SECRET is not set in GitHub Actions secrets; skipping webhook alert."
+              exit 0
+            fi
+
+            PAYLOAD=$(jq -n \
+              --arg name "HMSFrontendUnreachable" \
+              --arg sev "CRITICAL" \
+              --arg svc "hms-frontend" \
+              --arg desc "HMS Vercel frontend returned HTTP $HTTP_CODE at $FRONTEND_URL." \
+              '{alertName: $name, alertSource: "CUSTOM", severity: $sev, serviceName: $svc, description: $desc}')
+
+            curl -sS -w "\nWebhook HTTP %{http_code}\n" -X POST \
+              "https://apdims-backend.onrender.com/api/v1/alerts/webhook" \
+              -H "Content-Type: application/json" \
+              -H "X-Webhook-Secret: $WEBHOOK_SECRET" \
+              -d "$PAYLOAD"
+          fi

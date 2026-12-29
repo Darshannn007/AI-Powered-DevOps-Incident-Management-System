@@ -22,7 +22,8 @@ import {
   YAxis,
 } from 'recharts';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '');
+const DEFAULT_MONITOR_TARGET = 'https://hms-backend-api-cnbphqfpg5hve8g2.eastasia-01.azurewebsites.net';
+const MONITOR_TARGET_URL = (import.meta.env.VITE_MONITOR_TARGET_URL || DEFAULT_MONITOR_TARGET).replace(/\/+$/, '');
 const CONFIGURED_GRAFANA_URL = import.meta.env.VITE_GRAFANA_URL?.trim().replace(/\/+$/, '');
 
 function sumPrometheusMetric(text, metricName, labelFilter = '') {
@@ -77,13 +78,13 @@ export default function Monitoring() {
 
   const dashboardUrl = `${grafanaBaseUrl}/d/apdims-sre-dash/apdims-sre-core-monitoring-dashboard?kiosk&theme=${theme}&refresh=5s`;
   const fullGrafanaUrl = `${grafanaBaseUrl}/d/apdims-sre-dash/apdims-sre-core-monitoring-dashboard`;
-  const prometheusEndpoint = `${API_BASE_URL}/actuator/prometheus`;
+  const prometheusEndpoint = `${MONITOR_TARGET_URL}/actuator/prometheus`;
 
   const fetchLiveMetrics = useCallback(async () => {
     try {
       const [promRes, healthRes] = await Promise.all([
         fetch(prometheusEndpoint),
-        fetch(`${API_BASE_URL}/actuator/health`).catch(() => null),
+        fetch(`${MONITOR_TARGET_URL}/actuator/health`).catch(() => null),
       ]);
 
       if (!promRes.ok) {
@@ -177,7 +178,7 @@ export default function Monitoring() {
               <Activity className="h-5 w-5" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
-              SRE System Telemetry
+              HMS Live Telemetry
             </h1>
             <span className="surface-pill inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold text-[var(--text-muted)]">
               <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
@@ -186,8 +187,8 @@ export default function Monitoring() {
           </div>
           <p className="text-sm text-[var(--text-muted)]">
             {viewMode === 'grafana'
-              ? 'Real-time JVM, CPU, Memory, and HTTP metrics ingested by Prometheus and visualized via embedded Grafana.'
-              : 'Real-time JVM, CPU, Memory, HikariCP, and HTTP telemetry scraped directly from Spring Boot Actuator (/actuator/prometheus).'}
+              ? 'Real-time JVM, CPU, Memory, and HTTP metrics scraped from HMS by Prometheus and visualized via Grafana.'
+              : 'Real-time JVM, CPU, Memory, HikariCP, and HTTP telemetry scraped every 5s from the monitored HMS backend (/actuator/prometheus).'}
           </p>
         </div>
 
@@ -306,7 +307,7 @@ export default function Monitoring() {
                 {loading ? '—' : `${telemetry?.cpuPct ?? 0}%`}
               </p>
               <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                JVM process load
+                Threshold &lt; 85% · {(telemetry?.cpuPct ?? 0) > 85 ? 'BREACHED' : 'Normal'}
               </p>
             </div>
 
@@ -319,7 +320,7 @@ export default function Monitoring() {
                 {loading ? '—' : `${telemetry?.heapUsedMb ?? 0} MB`}
               </p>
               <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                {telemetry ? `${telemetry.heapPct}% of ${telemetry.heapMaxMb} MB` : 'Heap allocation'}
+                {telemetry ? `${telemetry.heapPct}% / ${telemetry.heapMaxMb} MB (Max 80%)` : 'Threshold < 80%'}
               </p>
             </div>
 
@@ -345,7 +346,7 @@ export default function Monitoring() {
                 {loading ? '—' : `${telemetry?.dbActive ?? 0} / ${telemetry?.dbMax ?? 10}`}
               </p>
               <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                Active / Max connections
+                Threshold &lt; 80% active
               </p>
             </div>
 
@@ -371,7 +372,7 @@ export default function Monitoring() {
                   Live CPU & JVM Heap Utilization (%)
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Streaming real-time samples every 5 seconds from {API_BASE_URL}/actuator/prometheus
+                  Streaming real-time samples every 5 seconds from {MONITOR_TARGET_URL}/actuator/prometheus
                 </p>
               </div>
               <span className="surface-pill rounded-lg px-3 py-1 text-xs font-medium text-[var(--text-muted)]">
