@@ -48,10 +48,22 @@ export default function Mainlayout() {
     <NavLink
       key={to}
       to={to}
-      className={({ isActive }) => `group flex items-center gap-3 font-medium transition-colors ${mobile ? `shrink-0 rounded-md px-3.5 py-3 text-sm ${isActive ? 'bg-[var(--accent-soft)] text-[var(--text)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-grid)]'}` : `relative rounded-md px-3.5 py-2.5 text-sm ${isActive ? 'bg-[var(--surface)] font-semibold text-[var(--text)] before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[2px] before:rounded-full before:bg-[var(--accent)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-grid)] hover:text-[var(--text)]'}`}`}
+      className={({ isActive }) =>
+        mobile
+          ? `flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition-colors ${
+              isActive
+                ? 'bg-[var(--accent-soft)] text-[var(--text)]'
+                : 'text-[var(--text-muted)] hover:bg-[var(--bg-grid)] hover:text-[var(--text)]'
+            }`
+          : `group relative flex items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              isActive
+                ? 'bg-[var(--surface)] font-semibold text-[var(--text)] before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[2px] before:rounded-full before:bg-[var(--accent)]'
+                : 'text-[var(--text-muted)] hover:bg-[var(--bg-grid)] hover:text-[var(--text)]'
+            }`
+      }
     >
-      <Icon className="h-[18px] w-[18px] shrink-0" />
-      <span>{label}</span>
+      <Icon className={mobile ? 'h-4 w-4 shrink-0' : 'h-[18px] w-[18px] shrink-0'} />
+      <span className="truncate">{label}</span>
     </NavLink>
   ));
 
@@ -107,11 +119,26 @@ export default function Mainlayout() {
               <div className="hidden md:block"><p className="text-xs font-bold leading-tight">{user?.fullName || 'Darshan Desale'}</p><p className="text-[10px] font-medium text-[var(--text-muted)]">{user?.role || 'Lead SRE'}</p></div>
               <button type="button" onClick={logout} title="Logout" aria-label="Logout" className="ml-1 rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-grid)] hover:text-[var(--text)]"><LogOut className="h-4 w-4" /></button>
             </div>
+            <button
+              type="button"
+              onClick={logout}
+              title="Logout"
+              aria-label="Logout"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--bg-grid)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-grid)] hover:text-[var(--text)] sm:hidden"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </header>
 
-        <nav aria-label="Primary" className="flex gap-1 overflow-x-auto border-b border-[var(--bg-grid)] bg-[var(--nav-bg)] px-3 py-2 lg:hidden">{renderNavigation(true)}</nav>
-        <main className="relative flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-9 lg:py-7 ui-enter"><Outlet context={{ testingSlack, slackMessage, handleTestSlack }} /></main>
+        <main className="relative flex-1 overflow-y-auto px-4 pb-24 pt-5 sm:px-6 lg:px-9 lg:py-7 ui-enter"><Outlet context={{ testingSlack, slackMessage, handleTestSlack }} /></main>
+
+        <nav
+          aria-label="Mobile navigation"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 gap-1 border-t border-[var(--bg-grid)] bg-[var(--nav-bg)]/95 px-2 py-1.5 backdrop-blur-md pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden"
+        >
+          {renderNavigation(true)}
+        </nav>
       </div>
     </div>
   );

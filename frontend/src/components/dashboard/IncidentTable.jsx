@@ -1,22 +1,24 @@
 import { Check, CheckCircle2, Handshake, Search, Server, Sparkles } from 'lucide-react';
 import { SeverityBadge, StatusBadge } from '../StatusBadge';
 
-function AnalyzeAction({ incident, onRunAI }) {
+function AnalyzeAction({ incident, onRunAI, compact = false, label = 'Analyze' }) {
   return (
     <button
       type="button"
       onClick={() => onRunAI?.(incident)}
       aria-label={`Run root cause analysis for ${incident.title}`}
       title="Run root cause analysis"
-      className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-2 rounded-md border border-[var(--text)] bg-transparent px-3 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--accent-soft)]"
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--bg-grid)] bg-[var(--surface)] font-semibold text-[var(--text)] transition-colors hover:border-[var(--text)] hover:bg-[var(--accent-soft)] ${
+        compact ? 'min-h-9 w-full px-2.5 text-xs' : 'min-h-11 min-w-[104px] rounded-md border-[var(--text)] bg-transparent px-3 text-xs'
+      }`}
     >
-      <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-      Analyze
+      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+      <span>{label}</span>
     </button>
   );
 }
 
-function AcknowledgeAction({ incident, onAcknowledge, acknowledgingId }) {
+function AcknowledgeAction({ incident, onAcknowledge, acknowledgingId, compact = false }) {
   if (incident.status !== 'TRIGGERED' || !onAcknowledge) {
     return null;
   }
@@ -29,20 +31,27 @@ function AcknowledgeAction({ incident, onAcknowledge, acknowledgingId }) {
       onClick={() => onAcknowledge(incident)}
       aria-label={`Acknowledge ${incident.title}`}
       title="Acknowledge incident"
-      className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-md border border-[var(--warning)] bg-[var(--warning-soft)] px-3 text-xs font-semibold text-[var(--warning)] transition-colors hover:opacity-90 disabled:opacity-50"
+      className={`inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--warning)] bg-[var(--warning-soft)] font-semibold text-[var(--warning)] transition-colors hover:opacity-90 disabled:opacity-50 ${
+        compact ? 'min-h-10 w-full px-2 text-[11px]' : 'min-h-11 min-w-[104px] px-3 text-xs'
+      }`}
     >
-      <Handshake className="h-3.5 w-3.5" />
-      {isBusy ? 'Saving...' : 'Acknowledge'}
+      <Handshake className="h-3.5 w-3.5 shrink-0" />
+      <span className="truncate">{isBusy ? 'Saving...' : 'Acknowledge'}</span>
     </button>
   );
 }
 
-function ResolveAction({ incident, resolved, onResolve }) {
+function ResolveAction({ incident, resolved, onResolve, compact = false }) {
   if (resolved) {
     return (
-      <span className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-md bg-[var(--resolved-soft)] px-3 text-xs font-semibold text-[var(--resolved)]" aria-label={`${incident.title} resolved`}>
-        <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
-        Resolved
+      <span
+        className={`inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--resolved-soft)] font-semibold text-[var(--resolved)] ${
+          compact ? 'min-h-10 w-full px-2 text-[11px]' : 'min-h-11 min-w-[104px] px-3 text-xs'
+        }`}
+        aria-label={`${incident.title} resolved`}
+      >
+        <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+        <span>Resolved</span>
       </span>
     );
   }
@@ -52,20 +61,38 @@ function ResolveAction({ incident, resolved, onResolve }) {
       type="button"
       onClick={() => onResolve?.(incident)}
       aria-label={`Resolve ${incident.title}`}
-      className="inline-flex min-h-11 min-w-[104px] items-center justify-center gap-1.5 rounded-md bg-[var(--surface-dark)] px-3 text-xs font-semibold text-[var(--text-on-dark)] transition-colors hover:opacity-90"
+      className={`inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--surface-dark)] font-semibold text-[var(--text-on-dark)] transition-colors hover:opacity-90 ${
+        compact ? 'min-h-10 w-full px-2 text-[11px]' : 'min-h-11 min-w-[104px] px-3 text-xs'
+      }`}
     >
-      <Check className="h-3.5 w-3.5" />
-      Resolve
+      <Check className="h-3.5 w-3.5 shrink-0" />
+      <span>Resolve</span>
     </button>
   );
 }
 
 function IncidentActions({ incident, resolved, onRunAI, onAcknowledge, acknowledgingId, onResolve }) {
+  if (resolved) {
+    return (
+      <div className="pt-0.5">
+        <AnalyzeAction incident={incident} onRunAI={onRunAI} compact label="View AI Root Cause" />
+      </div>
+    );
+  }
+
+  const showAck = incident.status === 'TRIGGERED' && Boolean(onAcknowledge);
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <AnalyzeAction incident={incident} onRunAI={onRunAI} />
-      <AcknowledgeAction incident={incident} onAcknowledge={onAcknowledge} acknowledgingId={acknowledgingId} />
-      <ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} />
+    <div className={`grid gap-2 pt-0.5 ${showAck ? 'grid-cols-3' : 'grid-cols-2'}`}>
+      <AnalyzeAction incident={incident} onRunAI={onRunAI} compact />
+      {showAck && (
+        <AcknowledgeAction
+          incident={incident}
+          onAcknowledge={onAcknowledge}
+          acknowledgingId={acknowledgingId}
+          compact
+        />
+      )}
+      <ResolveAction incident={incident} resolved={resolved} onResolve={onResolve} compact />
     </div>
   );
 }
@@ -135,14 +162,52 @@ export const IncidentTable = ({
               </tbody>
             </table>
           </div>
-          <ul className="divide-y divide-[var(--bg-grid)] md:hidden">
+          <ul className="space-y-2.5 p-3 md:hidden">
             {incidents.map((incident) => {
               const resolved = incident.status === 'RESOLVED' || incident.status === 'CLOSED';
-              return <li key={incident.id} className="space-y-3 px-4 py-4">
-                <IncidentIdentity incident={incident} />
-                <div className="flex flex-wrap items-center gap-2"><SeverityBadge severity={incident.severity} /><StatusBadge status={incident.status} /></div>
-                <IncidentActions incident={incident} resolved={resolved} onRunAI={onRunAI} onAcknowledge={onAcknowledge} acknowledgingId={acknowledgingId} onResolve={onResolve} />
-              </li>;
+              const accentBorder = resolved
+                ? 'border-l-[var(--resolved)]'
+                : incident.status === 'ACKNOWLEDGED'
+                  ? 'border-l-[var(--warning)]'
+                  : 'border-l-[var(--critical)]';
+
+              return (
+                <li
+                  key={incident.id}
+                  className={`space-y-2.5 rounded-xl border border-[var(--bg-grid)] border-l-[3px] ${accentBorder} bg-[var(--bg)]/55 p-3.5`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <SeverityBadge severity={incident.severity} />
+                      {incident.incidentNumber && (
+                        <span className="truncate font-mono text-[10px] text-[var(--text-muted)]">
+                          {incident.incidentNumber}
+                        </span>
+                      )}
+                    </div>
+                    <StatusBadge status={incident.status} />
+                  </div>
+
+                  <div>
+                    <h3 className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-[var(--text)]">
+                      {incident.title}
+                    </h3>
+                    <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
+                      <Server aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                      <span className="truncate">{incident.serviceName || 'Unassigned service'}</span>
+                    </div>
+                  </div>
+
+                  <IncidentActions
+                    incident={incident}
+                    resolved={resolved}
+                    onRunAI={onRunAI}
+                    onAcknowledge={onAcknowledge}
+                    acknowledgingId={acknowledgingId}
+                    onResolve={onResolve}
+                  />
+                </li>
+              );
             })}
           </ul>
         </>
